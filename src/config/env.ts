@@ -17,9 +17,17 @@ const envSchema = z.object({
 const parsedEnv = envSchema.safeParse(process.env);
 
 if (!parsedEnv.success) {
-  // We intentionally exit the process here. Running with invalid config in production
-  // for a system handling student data is a critical security and reliability risk.
-  console.error('❌ Invalid environment variables:', parsedEnv.error.flatten().fieldErrors);
+  console.error('\n' + ' '.repeat(2) + '🚀 EdTech AI Briefing Backend - Configuration Error'.padEnd(50));
+  console.error(' '.repeat(2) + '━'.repeat(50));
+  
+  const errors = parsedEnv.error.flatten().fieldErrors;
+  Object.entries(errors).forEach(([field, messages]) => {
+    console.error(`  ❌ ${field.padEnd(25)} │ ${messages?.join(', ')}`);
+  });
+
+  console.error(' '.repeat(2) + '━'.repeat(50));
+  console.error('  💡 Tip: Check your .env file or sample in .env.example\n');
+  
   process.exit(1);
 }
 

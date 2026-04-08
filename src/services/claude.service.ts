@@ -52,10 +52,14 @@ export class ClaudeService {
         
         const interpretationSchema = z.object({
           intent: z.enum(['GET_DETAILS', 'LOG_CALL', 'MARK_RESOLVED', 'REQUEST_REFERRALS', 'OTHER']),
-          student: z.string().optional()
+          student: z.string().nullable().optional()
         });
 
-        return interpretationSchema.parse(parsed) as AIInterpretation;
+        const result = interpretationSchema.parse(parsed);
+        return {
+          intent: result.intent,
+          student: result.student ?? undefined
+        };
       }
       throw new Error('Unexpected content type from Claude');
     } catch (error) {

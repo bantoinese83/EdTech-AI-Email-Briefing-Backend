@@ -28,7 +28,6 @@ const limiter = rateLimit({
   message: { error: 'Too many requests, please try again later.' }
 });
 
-app.use(limiter);
 app.use(helmet());
 app.use(cors());
 app.use(morgan('combined', { 
@@ -36,10 +35,12 @@ app.use(morgan('combined', {
 }));
 app.use(express.json());
 
-// Routes
+// Public Routes
 app.use('/health', healthRoutes);
-app.use('/test-briefing', testBriefingRoutes);
-app.use('/webhook/resend', webhookResendRoutes);
+
+// Protected/Business Routes
+app.use('/test-briefing', limiter, testBriefingRoutes);
+app.use('/webhook/resend', limiter, webhookResendRoutes);
 
 // 404 Handler
 app.use((req: Request, res: Response) => {
