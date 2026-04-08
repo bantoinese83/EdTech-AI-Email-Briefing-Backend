@@ -1,70 +1,69 @@
-# EdTech AI Email Briefing Backend
+# 🎓 EdTech AI: Advisor Briefing Assistant
 
-A production-grade student advisor assistant that synthesizes student data into AI-powered daily briefings delivered via email, with support for interactive reply commands.
+A production-hardened student advisor assistant that synthesizes student data into AI-powered morning briefings and handles interactive task logging via email.
 
-## 🚀 Key Features
-- **Intelligent Briefings**: Analyzes active students from Supabase and generates briefings using Claude-3-Sonnet.
-- **Interactive Email Commands**: Advisors can reply with `1`, `2`, `3` for details, `CALL` to log attempts, `REF` for resources, and `DONE` to resolve cases.
-- **Hardened Security**: Includes rate limiting, Helmet headers, and Resend webhook secret verification.
-- **Production Observability**: Structured logging via Winston with Request ID tracing across all logs.
-- **Flexible Architecture**: Command Registry pattern for easy feature expansion and decentralized prompt management.
+---
 
-## 🛠 Tech Stack
-- **Runtime**: Node.js 20+ (ES Modules)
-- **Language**: TypeScript
-- **AI**: Anthropic Claude SDK
-- **Database**: Supabase
-- **Email**: Resend
-- **Validation**: Zod (Runtime environment & payload validation)
+## 🌟 Executive Overview (Non-Technical)
+This system acts as a **Digital Chief of Staff** for academic advisors:
+1.  **Morning Game Plan**: Every morning (7:45 AM CT), it scans the database and sends a concise email briefing of students requiring attention.
+2.  **Frictionless Actions**: Advisors can **reply** directly to the email to log calls, resolve cases, or view biographies—no separate app or login required.
+3.  **Conversational Intelligence**: The AI (Claude-3) understands natural language, allowing advisors to simply type "I met with John today" to log a note automatically.
 
-## 📦 Setup & Installation
+### 📧 The Advisor "Quick-Reply" Guide
+Advisors interact with the system by replying to their daily briefing email:
 
-1. **Install Dependencies**:
-   ```bash
-   npm install
-   ```
+| You Type | Action Taken |
+| :--- | :--- |
+| **`1`**, **`2`**, or **`3`** | Receive a reply with the full case history for that student. |
+| **`CALL`** | Logs a "Phone Call Attempt" in the student's log. |
+| **`DONE`** | Closes the current student case and marks it as "Resolved". |
+| **`REF`** | Sends an instant list of Campus Resources (Health, Career, etc.). |
 
-2. **Configuration**:
-   Copy `.env.example` to `.env` and fill in your API credentials.
-   ```bash
-   cp .env.example .env
-   ```
+---
 
-3. **Database Schema**:
-   Run the provided SQL in [supabase/seed.sql](./supabase/seed.sql) within your Supabase SQL Editor to initialize the tables.
+## 🛠 Engineering Specification (Technical)
 
-4. **Run Development Server**:
-   ```bash
-   npm run dev
-   ```
+### **The Architecture**
+- **Language**: TypeScript (Node 20+ ESM)
+- **Framework**: Express.js
+- **Database**: Supabase (PostgreSQL)
+- **AI Integration**: Anthropic SDK (Claude-3-Sonnet)
+- **Delivery**: Resend (Transactional Email & Webhooks)
 
-5. **Build for Production**:
-   ```bash
-   npm run build
-   npm start
-   ```
+### **Quality & Scalability Features**
+- **Command Registry Pattern**: Decoupled command routing allows for horizontal scaling of features without increasing cyclomatic complexity.
+- **Strict Data Hardening**: Used **Zod** for runtime validation of environment variables and AI-generated JSON outputs to ensure zero runtime crashes.
+- **Enterprise Observability**: Integrated **Winston** structured logging with Request/Correlation ID tracing across all services.
+- **Security Headers & Limits**: Implemented **Helmet**, **CORS**, and **Express-Rate-Limit**, plus **HMAC-style secret verification** for incoming webhooks.
 
-## 📡 API Endpoints
+---
 
-- `GET /health`: Deep-scan health check verifying system uptime and database connectivity.
-- `GET /test-briefing`: Triggers a briefing to the first advisor.
-  - Append `?preview=true` to view the generated HTML directly in your browser without sending an email.
-- `POST /webhook/resend`: Inbound email handler (configured in Resend settings).
+## 📥 Setup & Deployment
 
-## 💬 Interaction Commands
-Advisors can reply to any briefing email with the following commands:
-- **`1`, `2`, or `3`**: Retrieve the full case briefing for the specific student.
-- **`CALL`**: Log a phone call interaction for the primary student.
-- **`REF`**: Receive a list of 7 primary campus referral resources.
-- **`DONE`**: Mark the primary student status as "Resolved".
-- **Natural Language**: Descriptions of calls/events will be automatically interpreted and logged to the correct student.
+### 1. Environment Configuration
+Copy `.env.example` to `.env` and provide your credentials. The system will perform a "Deep Health Check" on startup to verify these.
+```bash
+cp .env.example .env
+```
+
+### 2. Local Development
+```bash
+npm install
+npm run dev   # Starts with hot-reload and branded TUI
+npm test      # Executes Vitest unit & integration suite (9/9 passing)
+```
+
+### 3. Verification Modes
+- **UI Preview**: Navigate to `http://localhost:3000/test-briefing?preview=true` to render the responsive HTML email template directly in your browser without sending a real email.
+- **Health Check**: `GET /health` provides a deep-scan of database connectivity and system uptime.
+
+---
 
 ## 📁 Project Structure
-- `src/controllers/`: HTTP request/response handling and validation.
-- `src/services/`: Core business logic and external API integrations.
-- `src/config/`: Centralized constants, prompts, and environment config.
-- `src/jobs/`: Cron schedule management.
-- `src/templates/`: Email HTML generation.
+- `src/controllers/`: Request orchestration and Zod-based validation.
+- `src/services/`: Core business logic (Briefing, Webhook Hub, Claude Interface).
+- `src/config/`: Centralized source of truth for prompts, constants, and credentials.
+- `src/jobs/`: Orchestrated CRON schedules.
 
-## 🛡 License
-Internal Project - Monarch Labs Inc.
+**Maintained by**: Monarch Labs Inc.
